@@ -59,6 +59,7 @@
 				"ALLOWED_ORIGINS",
 				"NEXT_PUBLIC_*",
 				"DASHBOARD_API_URL",
+				"STREAM_PROXY_URL",
 				"WORKER_INTERNAL_SECRET",
 				"OTEL_*",
 				"ZO_*",

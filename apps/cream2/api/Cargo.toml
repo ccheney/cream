@@ -1,0 +1,36 @@
+[package]
+name = "cream2-api"
+version = "0.1.0"
+edition = "2024"
+authors = ["Chris Cheney <chris@cheney.dev>"]
+description = "Minimal scanner bridge API for Cream"
+license = "AGPL-3.0-only"
+repository = "https://github.com/ccheney/cream"
+
+[dependencies]
+anyhow = { workspace = true }
+axum = { version = "0.8.8", features = ["ws"] }
+chrono = { workspace = true }
+futures-util = "0.3.31"
+prost = "0.14.3"
+prost-types = "0.14.3"
+rand = "0.9.2"
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { version = "0.7", features = ["rt"] }
+tonic = { version = "0.14.2", features = ["tls-ring", "tls-native-roots"] }
+tonic-prost = "0.14.2"
+tower-http = { version = "0.6.6", features = ["cors"] }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
+
+[build-dependencies]
+prost = "0.14.3"
+prost-types = "0.14.3"
+tonic-prost-build = "0.14.2"
+
+[[bin]]
+name = "cream2-api"
+path = "src/main.rs"
