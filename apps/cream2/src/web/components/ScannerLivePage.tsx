@@ -4,8 +4,6 @@ import { ConnectionBadge } from "./ConnectionBadge";
 import { RuntimeCards } from "./RuntimeCards";
 import { SignalMix } from "./SignalMix";
 
-const DASHBOARD_PORTFOLIO_URL = "http://localhost:3000/portfolio";
-
 export function ScannerLivePage() {
 	const state = useScannerLiveState();
 
@@ -24,9 +22,6 @@ export function ScannerLivePage() {
 						label="Scanner Stream"
 						offLabel="Degraded"
 					/>
-					<a className="nav-link" href={DASHBOARD_PORTFOLIO_URL}>
-						Portfolio
-					</a>
 				</div>
 			</header>
 
