@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useScannerLiveState } from "@/lib/use-scanner-live";
 import { AlertTape } from "./AlertTape";
 import { ConnectionBadge } from "./ConnectionBadge";
@@ -22,6 +23,9 @@ export function ScannerLivePage() {
 						label="Scanner Stream"
 						offLabel="Degraded"
 					/>
+					<Link className="nav-link" to="/portfolio">
+						Portfolio
+					</Link>
 				</div>
 			</header>
 
