@@ -12,8 +12,8 @@ use crate::domain::scanner::ScannerParams;
 /// Errors for scanner config repository operations.
 #[derive(Debug, thiserror::Error)]
 pub enum ScannerConfigRepositoryError {
-    /// Missing `DATABASE_URL` environment variable.
-    #[error("DATABASE_URL environment variable is required")]
+    /// Missing database URL environment variable for the selected environment.
+    #[error("database URL environment variable is required for selected environment")]
     MissingDatabaseUrl,
 
     /// Database operation failed.
@@ -45,14 +45,13 @@ pub struct ScannerConfigRepository {
 }
 
 impl ScannerConfigRepository {
-    /// Create repository from `DATABASE_URL`.
+    /// Create repository from environment-specific database URL.
     ///
     /// # Errors
     ///
     /// Returns an error when environment variables are missing or DB connect fails.
     pub async fn from_env(environment: Environment) -> Result<Self, ScannerConfigRepositoryError> {
-        let database_url = std::env::var("DATABASE_URL")
-            .map_err(|_| ScannerConfigRepositoryError::MissingDatabaseUrl)?;
+        let database_url = database_url_from_env(environment)?;
         Self::new(&database_url, environment).await
     }
 
@@ -121,11 +120,84 @@ impl ScannerConfigRepository {
     }
 }
 
+fn database_url_from_env(environment: Environment) -> Result<String, ScannerConfigRepositoryError> {
+    resolve_database_url(environment, |key| std::env::var(key).ok())
+}
+
+fn resolve_database_url(
+    environment: Environment,
+    mut get_var: impl FnMut(&str) -> Option<String>,
+) -> Result<String, ScannerConfigRepositoryError> {
+    for key in database_url_keys(environment) {
+        if let Some(value) = get_var(key).filter(|value| !value.is_empty()) {
+            return Ok(value);
+        }
+    }
+
+    Err(ScannerConfigRepositoryError::MissingDatabaseUrl)
+}
+
+const fn database_url_keys(environment: Environment) -> &'static [&'static str] {
+    match environment {
+        Environment::Paper => &["DATABASE_URL_PAPER", "DATABASE_URL"],
+        Environment::Live => &["DATABASE_URL_LIVE", "DATABASE_URL"],
+    }
+}
+
 #[async_trait]
 impl ScannerConfigPort for ScannerConfigRepository {
     async fn load_config(&self) -> Result<ScannerParams, Box<dyn std::error::Error + Send + Sync>> {
         self.load_config_internal()
             .await
             .map_err(|error| Box::new(error) as _)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::*;
+
+    #[test]
+    fn paper_prefers_paper_database_url() {
+        let vars = HashMap::from([
+            ("DATABASE_URL", "postgresql://localhost/cream"),
+            ("DATABASE_URL_PAPER", "postgresql://localhost/cream_paper"),
+        ]);
+
+        let database_url = resolve_database_url(Environment::Paper, |key| {
+            vars.get(key).map(ToString::to_string)
+        })
+        .expect("database URL should resolve");
+
+        assert_eq!(database_url, "postgresql://localhost/cream_paper");
+    }
+
+    #[test]
+    fn paper_falls_back_to_database_url() {
+        let vars = HashMap::from([("DATABASE_URL", "postgresql://localhost/cream")]);
+
+        let database_url = resolve_database_url(Environment::Paper, |key| {
+            vars.get(key).map(ToString::to_string)
+        })
+        .expect("database URL should resolve");
+
+        assert_eq!(database_url, "postgresql://localhost/cream");
+    }
+
+    #[test]
+    fn live_prefers_live_database_url() {
+        let vars = HashMap::from([
+            ("DATABASE_URL", "postgresql://localhost/cream"),
+            ("DATABASE_URL_LIVE", "postgresql://localhost/cream_live"),
+        ]);
+
+        let database_url = resolve_database_url(Environment::Live, |key| {
+            vars.get(key).map(ToString::to_string)
+        })
+        .expect("database URL should resolve");
+
+        assert_eq!(database_url, "postgresql://localhost/cream_live");
     }
 }
