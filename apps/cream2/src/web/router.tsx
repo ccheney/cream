@@ -1,5 +1,4 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
-import { DashboardPage } from "./components/DashboardPage";
 import { ScannerLivePage } from "./components/ScannerLivePage";
 
 const rootRoute = createRootRoute({
@@ -9,7 +8,7 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/",
-	component: DashboardPage,
+	component: ScannerLivePage,
 });
 
 const scannerRoute = createRoute({

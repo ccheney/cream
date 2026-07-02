@@ -1,9 +1,10 @@
-import { Link } from "@tanstack/react-router";
 import { useScannerLiveState } from "@/lib/use-scanner-live";
 import { AlertTape } from "./AlertTape";
 import { ConnectionBadge } from "./ConnectionBadge";
 import { RuntimeCards } from "./RuntimeCards";
 import { SignalMix } from "./SignalMix";
+
+const DASHBOARD_PORTFOLIO_URL = "http://localhost:3000/portfolio";
 
 export function ScannerLivePage() {
 	const state = useScannerLiveState();
@@ -23,9 +24,9 @@ export function ScannerLivePage() {
 						label="Scanner Stream"
 						offLabel="Degraded"
 					/>
-					<Link className="nav-link" to="/">
+					<a className="nav-link" href={DASHBOARD_PORTFOLIO_URL}>
 						Portfolio
-					</Link>
+					</a>
 				</div>
 			</header>
 
