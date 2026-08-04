@@ -1,11 +1,15 @@
-# Cream Scanner Live
+# Cream 2
 
-Minimal scanner-only dashboard and API.
+Standalone scanner dashboard and portfolio UI shell for the next Cream interface.
+
+The scanner reads live runtime status and alerts from `alpaca-stream-proxy`. The portfolio route
+currently uses a clearly labeled mock snapshot while its production data contract is developed.
 
 ## Env Vars
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
+| `CREAM_ENV` | `PAPER` | Build-time trading environment label (`PAPER` or `LIVE`) |
 | `PORT` | `3011` | Rust API HTTP/WebSocket port |
 | `API_HOST` | `127.0.0.1` | Rust API bind host |
 | `STREAM_PROXY_URL` | `http://localhost:50052` | Existing `alpaca-stream-proxy` gRPC endpoint |
@@ -23,16 +27,17 @@ CREAM_ENV=PAPER ALPACA_KEY=... ALPACA_SECRET=... cargo run -p alpaca-stream-prox
 Start the scanner API:
 
 ```bash
-bun --cwd apps/cream2 run dev:api
+bun run --cwd apps/cream2 dev:api
 ```
 
 Start the dashboard:
 
 ```bash
-bun --cwd apps/cream2 run dev:web
+bun run --cwd apps/cream2 dev:web
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173).
+Open the live scanner at [http://127.0.0.1:5173/scanner](http://127.0.0.1:5173/scanner) or the
+portfolio preview at [http://127.0.0.1:5173/portfolio](http://127.0.0.1:5173/portfolio).
 
 ## Flow
 
@@ -41,7 +46,7 @@ alpaca-stream-proxy ScannerService
   -> gRPC StreamScannerAlerts/GetScannerStatus
 cream2-api
   -> WebSocket /ws and REST /api/scanner/*
-scanner dashboard
+Cream 2 scanner
   -> Scanner Live UI
 ```
 
