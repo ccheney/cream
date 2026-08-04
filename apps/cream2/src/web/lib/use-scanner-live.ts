@@ -125,10 +125,8 @@ function scannerSubtitle(
 	}
 
 	if (demoEnabled) {
-		return "Weekend simulation is looping while the live scanner stream is unavailable.";
+		return "A simulated feed is looping while the live scanner stream is unavailable.";
 	}
 
-	return scannerConnected
-		? "Streaming scanner status and alerts from alpaca-stream-proxy."
-		: "Scanner proxy is unavailable or no alert stream is connected.";
+	return scannerConnected ? "" : "Scanner proxy is unavailable or no alert stream is connected.";
 }

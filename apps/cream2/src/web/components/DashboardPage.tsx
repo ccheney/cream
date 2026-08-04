@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { dashboardSnapshot, type Position } from "@/lib/dashboard";
+import { EnvironmentStatus } from "./EnvironmentStatus";
 
 const CHART_WIDTH = 1000;
 const CHART_HEIGHT = 190;
@@ -25,14 +26,14 @@ function DashboardHeader({ updatedAt }: { updatedAt: string }) {
 	return (
 		<header className="topbar">
 			<div className="brand">
-				<div className="brand__mark">CREAM</div>
+				<div className="brand__mark">Cream</div>
 				<div className="brand__rule" />
 				<div className="brand__section">Portfolio</div>
 			</div>
 			<div className="status">
-				<span className="status__dot status__dot--paper" />
-				<span className="status__mode">Paper</span>
-				<span className="status__updated">{formatTime(updatedAt)}</span>
+				<EnvironmentStatus />
+				<span className="data-badge">Mock data</span>
+				<span className="status__updated">Updated {formatTime(updatedAt)}</span>
 				<Link className="nav-link" to="/scanner">
 					Scanner Live
 				</Link>
@@ -103,7 +104,7 @@ function PositionsPanel({ positions }: { positions: Position[] }) {
 	return (
 		<section className="panel positions-panel">
 			<div className="panel__heading">
-				<span className="panel__indicator" />
+				<span aria-hidden="true" className="panel__indicator" />
 				<h2>Positions</h2>
 			</div>
 			<table className="positions-table">
@@ -114,7 +115,7 @@ function PositionsPanel({ positions }: { positions: Position[] }) {
 						<th>Qty</th>
 						<th>Current</th>
 						<th>P/L</th>
-						<th>AI Thesis</th>
+						<th className="position-cell--thesis">AI Thesis</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -129,23 +130,29 @@ function PositionsPanel({ positions }: { positions: Position[] }) {
 
 function PositionRow({ position }: { position: Position }) {
 	const pnlTone = position.profitLoss >= 0 ? "profit" : "loss";
+	const thesis = (
+		<div className="position-thesis">
+			<span style={{ background: position.agentColor }} />
+			{position.thesis}
+		</div>
+	);
 
 	return (
-		<tr>
-			<td>
-				<div className="position-symbol">{position.symbol}</div>
-			</td>
-			<td className={`position-mono side--${position.side}`}>{position.side}</td>
-			<td className="position-mono">{position.quantity}</td>
-			<td className="position-mono">{formatCurrency(position.currentPrice)}</td>
-			<td className={`position-mono ${pnlTone}`}>{formatSignedCurrency(position.profitLoss)}</td>
-			<td>
-				<div className="position-thesis">
-					<span style={{ background: position.agentColor }} />
-					{position.thesis}
-				</div>
-			</td>
-		</tr>
+		<>
+			<tr className="position-row">
+				<td>
+					<div className="position-symbol">{position.symbol}</div>
+				</td>
+				<td className={`position-mono side--${position.side}`}>{position.side}</td>
+				<td className="position-mono">{position.quantity}</td>
+				<td className="position-mono">{formatCurrency(position.currentPrice)}</td>
+				<td className={`position-mono ${pnlTone}`}>{formatSignedCurrency(position.profitLoss)}</td>
+				<td className="position-cell--thesis">{thesis}</td>
+			</tr>
+			<tr className="position-thesis-row">
+				<td colSpan={6}>{thesis}</td>
+			</tr>
+		</>
 	);
 }
 

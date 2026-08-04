@@ -256,7 +256,7 @@ function createDemoStatus(totalAlerts: number): ScannerRuntimeStatus {
 		streamConnected: false,
 		lastStatusAt: timestamp,
 		timestamp,
-		message: "Weekend simulation is looping because the live scanner stream is unavailable.",
+		message: "A simulated feed is looping because the live scanner stream is unavailable.",
 	};
 }
 

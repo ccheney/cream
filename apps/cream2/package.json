@@ -12,7 +12,7 @@
 		"build:api": "cargo build -p cream2-api",
 		"start:api": "PORT=3011 cargo run -p cream2-api",
 		"typecheck": "tsgo --noEmit",
-		"test": "cargo test -p cream2-api",
+		"test": "bun test src/web && cargo test -p cream2-api",
 		"lint": "biome check . && cargo clippy -p cream2-api --all-targets -- -D warnings",
 		"format": "biome format --write . && cargo fmt -p cream2-api"
 	},
