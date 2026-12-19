@@ -1,0 +1,26 @@
+[package]
+name = "cream-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cream-core.workspace = true
+cream-store.workspace = true
+cream-feeds.workspace = true
+axum.workspace = true
+axum-extra.workspace = true
+tower-http.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+sha2.workspace = true
+base64.workspace = true
+rand.workspace = true
+time.workspace = true
+url.workspace = true
+tracing.workspace = true

@@ -1,0 +1,30 @@
+[package]
+name = "cream-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "cream"
+path = "src/main.rs"
+
+[dependencies]
+cream-core.workspace = true
+cream-store.workspace = true
+cream-feeds.workspace = true
+cream-market.workspace = true
+cream-decision.workspace = true
+cream-account.workspace = true
+cream-server.workspace = true
+tokio.workspace = true
+clap.workspace = true
+dotenvy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+uuid.workspace = true
+reqwest.workspace = true

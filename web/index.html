@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <title>Cream · Private Owner Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-pane="detail">
+  <!-- Unauthenticated Sign-In Gate (rendered when /api/v1/session returns 401; zero account data present) -->
+  <section id="auth-gate" class="auth-gate" hidden aria-label="Owner Sign In"></section>
+
+  <!-- Loading state while checking /api/v1/session -->
+  <div id="boot-screen" class="boot-screen" aria-live="polite">
+    <div class="boot-card">
+      <svg class="boot-mark" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.25">
+        <path d="M29 8A14 14 0 1 0 29 28M25 12A8.4 8.4 0 1 0 25 24"/>
+        <path d="M16 18h15"/>
+      </svg>
+      <span>Verifying owner session…</span>
+    </div>
+  </div>
+
+  <!-- Authenticated Owner Dashboard Shell -->
+  <div id="app-shell" hidden>
+    <header class="site-header">
+      <div class="top">
+        <div class="brand" id="brand-home">
+          <svg viewBox="0 0 36 36" width="29" height="29" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.25">
+            <path d="M29 8A14 14 0 1 0 29 28M25 12A8.4 8.4 0 1 0 25 24"/>
+            <path d="M16 18h15"/>
+          </svg>
+          <span>Cream</span>
+        </div>
+
+        <nav class="primary-nav" aria-label="Main">
+          <button id="nav-opps" type="button" aria-current="page">Opportunities</button>
+          <button id="nav-port" type="button">Portfolio</button>
+          <button id="nav-history" type="button">History</button>
+        </nav>
+
+        <div class="tools">
+          <button id="health-pill" type="button" class="health-pill" popovertarget="health-popover" aria-haspopup="dialog" aria-controls="health-popover" title="Inspect WebSocket and market feed health">
+            <span class="pulse-dot" id="health-dot" aria-hidden="true"></span>
+            <span class="mode-label" id="header-mode">OWNER SIMULATION</span>
+            <span class="pill-sep" aria-hidden="true">·</span>
+            <span class="ws-summary num" id="header-ws-state">Connecting…</span>
+          </button>
+
+          <div class="owner-cluster" id="owner-cluster">
+            <span class="owner-badge" id="owner-label" title="Authenticated owner"></span>
+            <button id="btn-signout" type="button" class="icon-btn text-btn" title="Sign out and terminate live stream">Sign out</button>
+          </div>
+
+          <button id="btn-shortcuts" type="button" class="icon-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+            <span class="num">?</span>
+          </button>
+
+          <button id="btn-theme" type="button" class="icon-btn mode-switch" aria-label="Switch color theme" aria-pressed="false" title="Toggle theme (d)"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Native Popover API: Feed & WebSocket Health Inspector -->
+    <section id="health-popover" class="health-popover" popover="auto" aria-label="Feed and WebSocket health inspector"></section>
+
+    <!-- Disconnected / Feed Gap Banner (shown only when degraded or reconnecting) -->
+    <div id="status-banner" class="status-banner" hidden role="status" aria-live="polite"></div>
+
+    <!-- Live Real-Time Alpaca SIP Tape Strip (shown automatically during live tape replay) -->
+    <section id="live-tape-bar" class="live-tape-bar" hidden aria-label="Live Alpaca SIP market tape"></section>
+
+    <!-- Tab 1: Opportunities Workspace -->
+    <main id="workspace" class="workspace">
+      <aside class="rail" aria-label="Opportunities list">
+        <div class="railhead">
+          <div class="spread">
+            <h2>Opportunities</h2>
+            <span class="day" id="rail-count">0 cases</span>
+          </div>
+          <div class="searchline">
+            <div class="search-wrap">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10.5" cy="10.5" r="6.5"/>
+                <path d="m15.5 15.5 5.5 5.5"/>
+              </svg>
+              <input id="rail-search" type="search" placeholder="Search all cases (/)" autocomplete="off" aria-label="Search all cases by symbol, catalyst or ID">
+            </div>
+            <select id="rail-status" aria-label="Opportunity status filter">
+              <option value="highlights">Highlights</option>
+              <option value="all">All cases</option>
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+              <option value="blocked">Blocked</option>
+              <option value="passed">Passed</option>
+            </select>
+          </div>
+          <div id="rail-pager" class="pager"></div>
+        </div>
+
+        <div id="signals" class="signals" role="list"></div>
+
+        <section class="news" aria-label="Market and symbol news">
+          <div class="spread">
+            <h2>News</h2>
+            <div class="filters" id="news-filters" role="group" aria-label="Filter news"></div>
+          </div>
+          <div id="stories" class="stories"></div>
+        </section>
+      </aside>
+
+      <article id="desk" class="desk" aria-label="Opportunity detail">
+        <button id="btn-back" type="button" class="link back-btn" hidden></button>
+        <button id="btn-mobile-back" type="button" class="mobile-back">‹ &nbsp; All opportunities</button>
+
+        <div id="intro" class="intro" tabindex="-1"></div>
+
+        <section class="chart-stage" aria-label="Intraday price and volume chart">
+          <div class="chart-shell" id="opp-chart-shell">
+            <canvas id="opp-chart-canvas" aria-label="Intraday equity price and volume chart"></canvas>
+            <div id="opp-chart-readout" class="chart-readout" hidden></div>
+          </div>
+          <div id="opp-chart-legend" class="chart-legend"></div>
+        </section>
+
+        <div id="stats" class="metrics"></div>
+        <section id="verdict" class="verdict"></section>
+        <section id="trace" class="trace">
+          <div class="spread trace-head">
+            <div class="row">
+              <h3>Decision timeline</h3>
+              <span id="replay-step-pill" class="step-pill num" hidden></span>
+            </div>
+            <div class="row">
+              <span class="small trace-hint">Click any step to spotlight on chart</span>
+              <button id="btn-replay" type="button" class="button small-btn"></button>
+            </div>
+          </div>
+          <ol id="events" class="timeline-list"></ol>
+        </section>
+      </article>
+    </main>
+
+    <!-- Tab 2: Portfolio -->
+    <section id="book" class="page-sheet" hidden aria-label="Portfolio"></section>
+
+    <!-- Tab 3: History -->
+    <section id="archive" class="page-sheet" hidden aria-label="Trade and decision history">
+      <div class="spread wrap">
+        <h1>History</h1>
+        <small id="archive-range">Dec 1–18, 2026 · Eastern time</small>
+      </div>
+      <p class="caption">Select any row to inspect the as-of proposal, ballots, risk verdict and full order timeline.</p>
+      <div class="arch-tools">
+        <div class="search-wrap">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m15.5 15.5 5.5 5.5"/>
+          </svg>
+          <input type="search" id="hist-search" placeholder="Search symbol, catalyst or ID" autocomplete="off" aria-label="Search history by symbol, catalyst or ID">
+        </div>
+        <label>
+          <span>Disposition</span>
+          <select id="hist-status">
+            <option value="trades">Trades</option>
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+            <option value="gains">Gains</option>
+            <option value="losses">Losses</option>
+            <option value="blocked">Blocked</option>
+            <option value="passed">Passed</option>
+            <option value="all">All cases</option>
+          </select>
+        </label>
+        <label>
+          <span>From</span>
+          <input id="hist-from" type="date" min="2026-12-01" max="2026-12-18">
+        </label>
+        <label>
+          <span>Through</span>
+          <input id="hist-to" type="date" min="2026-12-01" max="2026-12-18">
+        </label>
+        <button id="hist-reset" type="button" class="button">Reset</button>
+      </div>
+      <div id="rollup"></div>
+      <div class="sheet" id="ledger"></div>
+      <div class="pager" id="hist-pager"></div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="spread wrap">
+        <span>Private read-only owner dashboard · Zero order submission or policy controls in browser. Use local <code>cream admin</code> over the owner-only Unix socket for engine controls.</span>
+        <button id="footer-shortcuts" type="button" class="link">Shortcuts (?)</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Native <dialog> 1: Raw OpenRouter Ballot JSON & SHA-256 Digest Inspector -->
+  <dialog id="ballot-dialog" class="cream-dialog ballot-dialog" closedby="any" aria-labelledby="ballot-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="ballot-dialog-title">OpenRouter Decision Ballot</h2>
+        <p id="ballot-dialog-sub" class="small"></p>
+      </div>
+      <div class="row">
+        <button id="btn-copy-ballot" type="button" class="button small-btn">Copy JSON</button>
+        <button id="btn-close-ballot" type="button" class="icon-btn" aria-label="Close ballot inspector">✕</button>
+      </div>
+    </div>
+    <div id="ballot-digest-bar" class="digest-bar"></div>
+    <div class="dialog-body json-body">
+      <pre id="ballot-json-code" class="json-pre"><code></code></pre>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> 2: Keyboard Shortcuts Reference -->
+  <dialog id="shortcuts-dialog" class="cream-dialog shortcuts-dialog" closedby="any" aria-labelledby="shortcuts-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="shortcuts-dialog-title">Keyboard shortcuts</h2>
+        <p class="small">Read-only navigation across Cream</p>
+      </div>
+      <button id="btn-close-shortcuts" type="button" class="icon-btn" aria-label="Close shortcuts">✕</button>
+    </div>
+    <div class="dialog-body shortcuts-grid">
+      <div class="shortcut-group">
+        <h3>Navigation</h3>
+        <dl>
+          <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Switch Opportunities / Portfolio / History</dd></div>
+          <div><dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous opportunity</dd></div>
+          <div><dt><kbd>/</kbd></dt><dd>Focus search input</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Close dialog, stop replay, or go back</dd></div>
+        </dl>
+      </div>
+      <div class="shortcut-group">
+        <h3>Inspection</h3>
+        <dl>
+          <div><dt><kbd>r</kbd></dt><dd>Play / stop decision timeline replay</dd></div>
+          <div><dt><kbd>b</kbd></dt><dd>Inspect raw OpenRouter ballot JSON</dd></div>
+          <div><dt><kbd>d</kbd></dt><dd>Toggle Parchment / Espresso theme</dd></div>
+          <div><dt><kbd>?</kbd></dt><dd>Show this keyboard shortcuts sheet</dd></div>
+        </dl>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module">
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+    import init from './cream_web.js';
+    init();
+  </script>
+</body>
+</html>

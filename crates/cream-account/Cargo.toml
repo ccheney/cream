@@ -1,0 +1,18 @@
+[package]
+name = "cream-account"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cream-core.workspace = true
+cream-store.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+rust_decimal.workspace = true

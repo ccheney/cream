@@ -1,0 +1,124 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/cream-core",
+    "crates/cream-store",
+    "crates/cream-feeds",
+    "crates/cream-market",
+    "crates/cream-decision",
+    "crates/cream-account",
+    "crates/cream-server",
+    "crates/cream-cli",
+    "crates/cream-web",
+]
+default-members = [
+    "crates/cream-core",
+    "crates/cream-store",
+    "crates/cream-feeds",
+    "crates/cream-market",
+    "crates/cream-decision",
+    "crates/cream-account",
+    "crates/cream-server",
+    "crates/cream-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# Shared across native + wasm32
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rust_decimal = { version = "1.39", features = ["serde-with-str"] }
+chrono = { version = "0.4", default-features = false, features = ["serde", "std", "clock"] }
+sha2 = "0.10"
+hex = "0.4"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Native async & web server
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+futures-util = "0.3"
+axum = { version = "0.8", features = ["ws", "macros"] }
+axum-extra = { version = "0.10", features = ["cookie"] }
+tower-http = { version = "0.6", features = ["fs", "trace", "compression-gzip", "set-header"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+rmp-serde = "1.3"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "uuid", "json", "rust_decimal", "migrate"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+dotenvy = "0.15"
+base64 = "0.22"
+rand = "0.9"
+url = "2.5"
+time = "0.3"
+ratatui = "0.29"
+crossterm = "0.28"
+
+# WASM client (pinned to match Homebrew wasm-bindgen 0.2.130)
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "console",
+    "Window",
+    "Document",
+    "DocumentFragment",
+    "Element",
+    "HtmlElement",
+    "HtmlInputElement",
+    "HtmlSelectElement",
+    "HtmlButtonElement",
+    "HtmlDialogElement",
+    "HtmlCanvasElement",
+    "HtmlDetailsElement",
+    "CanvasRenderingContext2d",
+    "CanvasGradient",
+    "DomRect",
+    "DomTokenList",
+    "Event",
+    "EventTarget",
+    "MouseEvent",
+    "KeyboardEvent",
+    "InputEvent",
+    "CloseEvent",
+    "ErrorEvent",
+    "MessageEvent",
+    "WebSocket",
+    "Location",
+    "History",
+    "Storage",
+    "Headers",
+    "Request",
+    "RequestInit",
+    "RequestMode",
+    "RequestCredentials",
+    "Response",
+    "Node",
+    "NodeList",
+    "CssStyleDeclaration",
+    "MediaQueryList",
+    "Navigator",
+    "Clipboard",
+    "Performance",
+    "ResizeObserver",
+    "ResizeObserverEntry",
+] }
+
+# Internal crates
+cream-core = { path = "crates/cream-core" }
+cream-store = { path = "crates/cream-store" }
+cream-feeds = { path = "crates/cream-feeds" }
+cream-market = { path = "crates/cream-market" }
+cream-decision = { path = "crates/cream-decision" }
+cream-account = { path = "crates/cream-account" }
+cream-server = { path = "crates/cream-server" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

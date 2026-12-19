@@ -1,3 +1,8 @@
 .DS_Store
 .env
 *.pem
+target/
+web/dist/
+*.sock
+*.log
+.cream-data/

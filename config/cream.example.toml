@@ -1,0 +1,107 @@
+# Cream · Agentic Alpha — Credential-free Configuration Template
+# Copy to `cream.local.toml` (outside version control) or configure via environment variables.
+# Every fresh clone starts isolated in deterministic `replay` mode until configured by its owner.
+
+[engine]
+# Valid modes: "replay" | "observe" | "paper" | "live"
+# Never activate "live" unless every core voter route has verified live terms and live_eligible = true.
+mode = "replay"
+strategy_version = "guidance_continuation_v1"
+account_key = "paper-primary"
+
+[server]
+bind_addr = "127.0.0.1:8080"
+public_origin = "http://127.0.0.1:8080"
+web_dist_dir = "web/dist"
+# Owner-only local Unix domain socket (chmod 0600). Never bind an admin web server.
+admin_socket_path = "/tmp/cream-admin.sock"
+# Allow local replay sign-in button only when mode = "replay" or CREAM_ENV = "local"
+allow_local_replay_auth = true
+
+[database]
+# Separate writer and read-only PostgreSQL 19 roles.
+# Read-only HTTP/WebSocket handlers physically connect with `reader_url` so they cannot write orders.
+writer_url = "postgres://cream:cream_local@127.0.0.1:5432/cream"
+reader_url = "postgres://cream_reader:cream_reader_local@127.0.0.1:5432/cream"
+
+[auth]
+# OpenID Connect Authorization Code + PKCE (single owner binding).
+# Configure exact issuer + owner email/subject. Rejects every other identity.
+oidc_issuer = "https://accounts.google.com"
+# Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and OPERATOR_EMAIL (or OWNER_OIDC_SUBJECT) via env/OS keychain.
+session_ttl_seconds = 28800
+
+[risk]
+max_quote_age_ms = 500
+max_spread_bps = 35
+max_notional_per_trade_usd = "2500.00"
+max_gross_exposure_usd = "8000.00"
+max_daily_loss_usd = "250.00"
+max_open_positions = 8
+allow_short_equities = false
+allow_long_options = false
+require_two_sided_quote = true
+proposal_expiry_seconds = 15
+cancel_unfilled_after_s = 15
+default_horizon_seconds = 300
+
+[decision]
+# OpenRouter Decisions endpoint (supply OPENROUTER_API_KEY in local secret store / .env).
+openrouter_base_url = "https://openrouter.ai/api/v1"
+panel_required_yes = 2
+daily_inference_budget_usd = 5.0
+per_provider_concurrency = 6
+reserved_open_position_slots = 2
+enable_shadow_five_panel = true
+
+[[decision.core_voters]]
+family = "TypeSafe"
+display_name = "Jev"
+model_id = "typesafe/jev-1.16"
+provider_only = "typesafe/zdr"
+input_cost_per_million_usd = 0.021
+live_eligible = false
+
+[[decision.core_voters]]
+family = "OpenAI"
+display_name = "GPT Decisions"
+model_id = "openai/gpt-6-luna-decisions"
+provider_only = "openai"
+input_cost_per_million_usd = 0.100
+live_eligible = false
+
+[[decision.core_voters]]
+family = "Google"
+display_name = "Gemini Decision"
+model_id = "google/gemini-decision-2"
+provider_only = "google-vertex/global"
+input_cost_per_million_usd = 0.100
+live_eligible = false
+
+[[decision.shadow_voters]]
+family = "Microsoft"
+display_name = "Microsoft Decision"
+model_id = "microsoft/microsoft-decision-1.1"
+provider_only = "azure"
+input_cost_per_million_usd = 0.042
+live_eligible = false
+
+[[decision.shadow_voters]]
+family = "Liquid"
+display_name = "Liquid d1.3"
+model_id = "liquid/d1.3"
+provider_only = "liquid"
+input_cost_per_million_usd = 0.020
+live_eligible = false
+
+[feeds]
+# Alpaca Algo Trader Plus defaults (supply ALPACA_KEY and ALPACA_SECRET in local secret store / .env).
+stock_ws_url = "wss://stream.data.alpaca.markets/v2/sip"
+test_stock_ws_url = "wss://stream.data.alpaca.markets/v2/test"
+news_ws_url = "wss://stream.data.alpaca.markets/v1beta1/news"
+opra_ws_url = "wss://stream.data.alpaca.markets/v1beta1/opra"
+trading_ws_url = "wss://paper-api.alpaca.markets/stream"
+corporate_actions_sse_url = "https://data.alpaca.markets/v1beta1/events/corporate-actions"
+activities_sse_url = "https://paper-api.alpaca.markets/v2beta1/events/activities"
+opra_max_quote_slots = 1000
+opra_reserved_position_slots = 100
