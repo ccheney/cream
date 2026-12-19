@@ -1,5 +1,0 @@
-# Bun configuration for Cream monorepo
-# See: https://bun.sh/docs/runtime/bunfig
-
-[install]
-exact = true
